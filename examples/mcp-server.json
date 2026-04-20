@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "openkb": {
+      "command": "python",
+      "args": ["-m", "openkb.cli", "serve-mcp", "--dry-run"]
+    }
+  }
+}

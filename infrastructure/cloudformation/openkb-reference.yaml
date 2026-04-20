@@ -1,0 +1,58 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Reference-only infrastructure for OpenKB framework.
+  This template is not deployed by the framework automatically.
+
+Parameters:
+  CollectionName:
+    Type: String
+    Default: openkb-collection
+  IndexName:
+    Type: String
+    Default: openkb
+  BedrockModelId:
+    Type: String
+    Default: amazon.titan-embed-text-v2:0
+
+Resources:
+  OpenKBCollection:
+    Type: AWS::OpenSearchServerless::Collection
+    Properties:
+      Name: !Ref CollectionName
+      Type: VECTORSEARCH
+      Description: OpenKB vector collection
+
+  OpenKBAccessPolicy:
+    Type: AWS::OpenSearchServerless::AccessPolicy
+    Properties:
+      Name: openkb-access-policy
+      Type: data
+      Policy: !Sub |
+        [
+          {
+            "Description": "OpenKB data access policy",
+            "Rules": [
+              {
+                "ResourceType": "collection",
+                "Resource": ["collection/${CollectionName}"],
+                "Permission": ["aoss:*"]
+              },
+              {
+                "ResourceType": "index",
+                "Resource": ["index/${CollectionName}/*"],
+                "Permission": ["aoss:*"]
+              }
+            ],
+            "Principal": ["arn:aws:iam::123456789012:role/ReplaceMe"]
+          }
+        ]
+
+Outputs:
+  OpenSearchCollectionArn:
+    Value: !GetAtt OpenKBCollection.Arn
+  OpenSearchCollectionEndpoint:
+    Value: !GetAtt OpenKBCollection.CollectionEndpoint
+  SuggestedIndexName:
+    Value: !Ref IndexName
+  SuggestedBedrockModel:
+    Value: !Ref BedrockModelId
